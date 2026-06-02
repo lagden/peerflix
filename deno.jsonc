@@ -1,0 +1,24 @@
+{
+  "name": "peerflix",
+  "version": "0.39.0",
+  "description": "Streaming torrent client for Node.js",
+  "tasks": {
+    "start": "deno run --allow-net --allow-read --allow-write --allow-env --allow-run --allow-sys src/app.ts",
+    "lint": "deno lint src/",
+    "test": "deno test --allow-read --allow-write --allow-env --allow-sys test/"
+  },
+  "exports": "./src/api.ts",
+  "imports": {
+    "@std/assert": "jsr:@std/assert@1.0.19",
+    "torrent-stream": "npm:torrent-stream@1.2.1",
+    "parse-torrent": "npm:parse-torrent@11.0.21",
+    "range-parser": "npm:range-parser@1.2.1",
+    "mime": "npm:mime@4.1.0",
+    "clivas": "npm:clivas@0.2.0",
+    "inquirer": "npm:inquirer@14.0.2",
+    "airplayer": "npm:airplayer@2.0.0",
+    "winreg": "npm:winreg@1.2.5"
+  },
+  "nodeModulesDir": "auto",
+  "license": "MIT"
+}
