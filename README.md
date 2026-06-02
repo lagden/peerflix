@@ -1,58 +1,110 @@
 # peerflix
 
-Streaming torrent client for Node.js
+Streaming torrent client for Node.js, written in TypeScript and powered by [Deno](https://deno.com).
 
-```
-npm install -g peerflix
-```
+## Requirements
 
-[![build status](http://img.shields.io/travis/mafintosh/peerflix.svg?style=flat)](http://travis-ci.org/mafintosh/peerflix)
+- [Deno](https://deno.com) v2+
 
 ## Usage
 
-Peerflix can be used with a magnet link or a torrent file.
-To stream a video with its magnet link use the following command.
+Peerflix accepts a magnet link or a torrent file URL.
 
 ```
-peerflix "magnet:?xt=urn:btih:ef330b39f4801d25b4245212e75a38634bfc856e" --vlc
+deno task start "magnet:?xt=urn:btih:ef330b39f4801d25b4245212e75a38634bfc856e" --vlc
 ```
 
-Remember to put `"` around your magnet link since they usually contain `&`.
-`peerflix` will print a terminal interface. The first line contains an address to a http server. The `--vlc` flag ensures vlc is opened when the torrent is ready to stream.
+Remember to put `"` around magnet links since they usually contain `&`.
+Peerflix will print a terminal interface with the streaming URL. The `--vlc` flag opens VLC automatically when the torrent is ready.
 
 ![peerflix](https://raw.github.com/mafintosh/peerflix/master/screenshot.png)
 
-To stream music with a torrent file use the following command.
+To stream music from a torrent file:
 
 ```
-peerflix "http://some-torrent/music.torrent" -a --vlc
+deno task start "http://some-torrent/music.torrent" -a --vlc
 ```
 
-The `-a` flag ensures that all files in the music repository are played with vlc.
-Otherwise if the torrent contains multiple files, `peerflix` will choose the biggest one.
-To get a full list of available options run peerflix with the help flag.
+The `-a` flag selects all files in the torrent. Otherwise peerflix picks the largest file.
 
 ```
-peerflix --help
+deno task start --help
 ```
 
-Examples of usage of could be
+More examples:
 
 ```
-peerflix magnet-link --list # Select from a list of files to download
-peerflix magnet-link --vlc -- --fullscreen # will pass --fullscreen to vlc
-peerflix magnet-link --mplayer --subtitles subtitle-file.srt # play in mplayer with subtitles
-peerflix magnet-link --connection 200 # set max connection to 200
+deno task start magnet-link --list                            # interactive file picker
+deno task start magnet-link --vlc -- --fullscreen            # pass --fullscreen to VLC
+deno task start magnet-link --mplayer --subtitles sub.srt    # mplayer with subtitles
+deno task start magnet-link --connection 200                  # limit to 200 peers
 ```
 
+## Binary
+
+Compile a standalone executable (no Deno runtime required on the target machine):
+
+```bash
+deno compile \
+  --allow-net --allow-read --allow-write --allow-env --allow-run --allow-sys \
+  --output peerflix \
+  src/app.ts
+```
+
+Then run it directly:
+
+```
+./peerflix "magnet:?..." --vlc
+```
+
+Cross-compile for a different target with `--target`:
+
+```bash
+# Linux x86-64
+deno compile --target x86_64-unknown-linux-gnu --output peerflix-linux src/app.ts \
+  --allow-net --allow-read --allow-write --allow-env --allow-run --allow-sys
+
+# Windows x86-64
+deno compile --target x86_64-pc-windows-msvc --output peerflix.exe src/app.ts \
+  --allow-net --allow-read --allow-write --allow-env --allow-run --allow-sys
+```
+
+## Configuration
+
+Create a `.peerflixrc` file in your home directory or working directory (JSON format):
+
+```json
+{
+  "vlc": true,
+  "port": 9999
+}
+```
 
 ## Programmatic usage
 
-If you want to build your own app using streaming bittorrent in Node you should checkout [torrent-stream](https://github.com/mafintosh/torrent-stream)
+```ts
+import peerflix from './src/api.ts'
 
-## Chromebook users
+const engine = peerflix('magnet:?...', { port: 8888 })
 
-Chromebooks are set to refuse all incoming connections by default - to change this:  
+engine.server.on('listening', () => {
+  console.log('Streaming at http://localhost:' + engine.server.address().port)
+})
+```
+
+For lower-level BitTorrent control, see [torrent-stream](https://github.com/mafintosh/torrent-stream).
+
+## Development
+
+```bash
+deno task lint    # lint src/
+deno task test    # run tests
+deno task start -- --help
+```
+
+## Chromebook
+
+Chromebooks refuse all incoming connections by default. To allow them:
 
 ```
 sudo iptables -P INPUT ACCEPT
@@ -60,8 +112,7 @@ sudo iptables -P INPUT ACCEPT
 
 ## Chromecast
 
-If you wanna use peerflix on your chromecast checkout [peercast](https://github.com/mafintosh/peercast)
-or [castnow](https://github.com/xat/castnow)
+For Chromecast support, see [peercast](https://github.com/mafintosh/peercast) or [castnow](https://github.com/xat/castnow).
 
 ## License
 
